@@ -1,0 +1,9 @@
+name = "lean-tensor-layout"
+version = "0.1.0"
+defaultTargets = ["TensorLayout"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "TensorLayout"

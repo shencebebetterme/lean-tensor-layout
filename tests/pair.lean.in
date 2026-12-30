@@ -1,0 +1,35 @@
+
+namespace Counterexample
+
+def reference := Good.sample
+def candidate := Bad.sample
+
+theorem common :
+    reference.shape = candidate.shape ∧
+    reference.source = candidate.source ∧
+    reference.qdata = candidate.qdata ∧
+    reference.offsets = candidate.offsets ∧
+    reference.packed ≠ candidate.packed := by decide +kernel
+
+theorem sameSum :
+    byteSum reference.packed reference.shape.size =
+    byteSum candidate.packed candidate.shape.size :=
+  Good.totals.2.trans Bad.totals.2.symm
+
+theorem sameOnes {b r : Nat} (hb : b < reference.shape.batches) (hr : r < reference.shape.rows) :
+    Trace.dot reference.shape.groups b r reference.loadedCoeff (fun _ => 1) =
+    Trace.dot candidate.shape.groups b r candidate.loadedCoeff (fun _ => 1) := by
+  exact (Good.projection hb hr (fun _ => 1)).trans (Bad.allOnes hb hr).symm
+
+theorem differentColumn :
+    reference.loadedCoeff ⟨1, 0, 0⟩ 0 = 1024 ∧
+    candidate.loadedCoeff ⟨1, 0, 0⟩ 0 = 2048 := by decide +kernel
+
+theorem differentVerdicts : Valid reference ∧ ¬ Valid candidate :=
+  ⟨Good.result, Bad.incompatible candidate rfl Bad.flat⟩
+
+theorem blockedBatch : reference.shape.flatSize = reference.shape.size ∧
+    reference.shape.flatSlot ⟨1, 0, 0⟩ = 12 ∧
+    reference.shape.slot ⟨1, 0, 0⟩ = 512 := by decide +kernel
+
+end Counterexample
